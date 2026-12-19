@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Ollama Local · Local Models",
+    "description": "Brings Ollama into DeepSeek Harness: auto-start the local runtime, browse, pull, run and remove local models, chat through the native streaming LLM adapter, and manage the engine, sampling defaults and plugin updates from one settings page."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Ollama Local · 本地模型",
+    "description": "把 Ollama 装进 DeepSeek Harness：自动启动本机服务，浏览、下载、运行、卸载本地模型，用原生对话流调用它们，并在设置页统一管理引擎、采样参数与插件更新。"
+  }
+}

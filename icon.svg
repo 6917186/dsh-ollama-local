@@ -1,0 +1,10 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Local model chip: teal plate, white die, mint status LED. -->
+  <rect x="2" y="2" width="32" height="32" rx="9" fill="#0E4F5C"/>
+  <rect x="8.5" y="9.5" width="19" height="17" rx="4.5" fill="#FFFFFF"/>
+  <circle cx="18" cy="18" r="5.2" fill="#0E4F5C"/>
+  <circle cx="18" cy="18" r="2.3" fill="#8EE6C8"/>
+  <path d="M13 13.5h2M21 13.5h2M13 22.5h2M21 22.5h2" stroke="#0E4F5C" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M11.5 7v2.5M24.5 7v2.5M11.5 26.5V29M24.5 26.5V29M6.5 14H9M6.5 22H9M27 14h2.5M27 22h2.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="27.5" cy="27.5" r="3.2" fill="#8EE6C8" stroke="#0E4F5C" stroke-width="1.6"/>
+</svg>
