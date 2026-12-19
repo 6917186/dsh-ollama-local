@@ -128,6 +128,19 @@ function killTree(pid) {
   }
 }
 
+export function terminateOwned(child) {
+  if (!child) return
+  // On Windows taskkill /T needs the parent to still exist to discover its
+  // descendants (Ollama's llama-server runner). Kill the tree before the
+  // parent, otherwise the runner survives as an orphan and keeps model VRAM/RAM.
+  if (isWin) killTree(child.pid)
+  try {
+    if (child.exitCode === null) child.kill()
+  } catch {
+    // already gone
+  }
+}
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 export class RuntimeManager {
@@ -284,8 +297,7 @@ export class RuntimeManager {
     this.stopping = true
     const child = this.child
     try {
-      child.kill()
-      killTree(child.pid)
+      terminateOwned(child)
       const deadline = Date.now() + 8000
       while (Date.now() < deadline) {
         if (!(await this.probe())) break
@@ -327,10 +339,7 @@ export class RuntimeManager {
     if (!this.owned) return
     try {
       const child = this.child
-      if (child && child.exitCode === null) {
-        child.kill()
-        killTree(child.pid)
-      }
+      terminateOwned(child)
     } catch {
       // best effort during shutdown
     }

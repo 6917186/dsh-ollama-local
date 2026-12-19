@@ -1,10 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import http from 'node:http'
+import { spawn, spawnSync } from 'node:child_process'
+import { once } from 'node:events'
 import { mkdtemp, rm } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { buildLaunchEnv } from '../src/runtime.js'
+import { buildLaunchEnv, terminateOwned } from '../src/runtime.js'
 import { ModelProvisioner } from '../src/model-prepare.js'
 import { ConfigStore, TARGET_MODEL } from '../src/config.js'
 import { createApi, API_PREFIX } from '../src/http-api.js'
@@ -28,6 +30,33 @@ test('device mode builds a clean launch environment for the owned runtime', () =
   const auto = buildLaunchEnv({ host: '127.0.0.1', port: 11434, device: 'auto' }, base)
   assert.equal(auto.CUDA_VISIBLE_DEVICES, undefined)
   assert.equal(auto.OLLAMA_LLM_LIBRARY, undefined)
+})
+
+test('owned shutdown removes child inference processes before stopping their parent', { skip: process.platform !== 'win32' }, async () => {
+  const worker = "const {spawn}=require('node:child_process');const grand=spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore',windowsHide:true});process.stdout.write(String(grand.pid));setInterval(()=>{},1000)"
+  const child = spawn(process.execPath, ['-e', worker], { stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true })
+  let grandPid = 0
+  try {
+    const [chunk] = await once(child.stdout, 'data')
+    grandPid = Number(String(chunk))
+    assert.ok(grandPid > 0)
+    terminateOwned(child)
+    await Promise.race([once(child, 'exit'), new Promise((resolve) => setTimeout(resolve, 3000))])
+    let alive = true
+    for (let i = 0; i < 20; i++) {
+      try {
+        process.kill(grandPid, 0)
+        await new Promise((resolve) => setTimeout(resolve, 100))
+      } catch {
+        alive = false
+        break
+      }
+    }
+    assert.equal(alive, false, 'the grandchild must not survive as an orphan')
+  } finally {
+    if (grandPid) spawnSync('taskkill.exe', ['/PID', String(grandPid), '/T', '/F'], { stdio: 'ignore', windowsHide: true })
+    if (child.exitCode === null) spawnSync('taskkill.exe', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true })
+  }
 })
 
 function json(data, status = 200) {
@@ -90,7 +119,7 @@ test('target provisioner downloads with progress, preloads, then reports ready',
     assert.equal(pull.body.model, TARGET_MODEL)
     assert.equal(pull.body.stream, true)
     const generate = calls.find((c) => c.pathname === '/api/generate')
-    assert.deepEqual(generate.body, { model: TARGET_MODEL, prompt: '', keep_alive: '5m', stream: false })
+    assert.deepEqual(generate.body, { model: TARGET_MODEL, prompt: '', keep_alive: '5m', stream: false, options: { num_ctx: 8192 } })
   } finally {
     globalThis.fetch = originalFetch
   }

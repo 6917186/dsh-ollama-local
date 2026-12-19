@@ -66,7 +66,7 @@ dsh plugin add "E:\dsh workspace\插件使用\ollama-local"
 
 ### 引擎自动启动
 
-`autoStart` 默认开启。DSH 启动后约 60ms 在后台启动，不阻塞界面。若没有外部实例，插件启动自有子进程；配置 `autoPrepare` 默认开启时，随后自动准备并加载目标模型。DSH 正常退出或插件停用卸载时，插件会中止下载并终止自有 Ollama 子进程、释放模型内存；系统托盘或其他程序启动的外部实例不会被插件杀掉，此时界面会明确提示它不随 DSH 停止。
+`autoStart` 默认开启。DSH 启动后约 60ms 在后台启动，不阻塞界面。若没有外部实例，插件启动自有子进程；配置 `autoPrepare` 默认开启时，随后自动准备并按当前 `numCtx` 预加载目标模型（默认 `qwen3.5:4b`），与 DSH 对话使用同一上下文设置。DSH 正常退出或插件停用卸载时，插件会中止下载并终止自有 Ollama 服务及其推理子进程、释放模型占用的显存/内存；系统托盘或其他程序启动的外部实例不会被插件杀掉，此时界面会明确提示它不随 DSH 停止。
 
 ### 从 GitHub 更新插件
 
@@ -115,11 +115,11 @@ dsh plugin add "E:\dsh workspace\插件使用\ollama-local"
 
 ```powershell
 cd "E:\dsh workspace\插件使用\ollama-local"
-npm test          # 18 项后端单元/集成测试
+npm test          # 19 项后端单元/集成测试
 node --check src/index.js
 ```
 
-测试覆盖配置、版本解析、消息与工具映射、NDJSON 流式归一化、演示工具循环、引擎进程边界、CPU/GPU 启动环境、目标模型下载/预加载、更新快照/回滚、引擎安装校验与 HTTP 安全边界。客户端源码即预构建的 `lib/client.js`，修改后可直接重载插件验证。
+测试覆盖配置、版本解析、消息与工具映射、NDJSON 流式归一化、演示工具循环、引擎进程边界与 Windows 进程树清理、CPU/GPU 启动环境、目标模型下载/预加载、更新快照/回滚、引擎安装校验与 HTTP 安全边界。客户端源码即预构建的 `lib/client.js`，修改后可直接重载插件验证。
 
 详见 [架构与接口说明](docs/DETAIL.md)、[更新记录](CHANGELOG.md)。
 

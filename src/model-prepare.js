@@ -131,7 +131,7 @@ export class ModelProvisioner {
       this.#set({ installed: true, running: false, phase: 'starting', message: '模型已安装，正在加载到内存…', completed: this.total || this.completed, percent: 100 })
       // An empty prompt loads the weights and returns without generating text.
       await requestJson(config, '/api/generate', {
-        body: { model: this.model, prompt: '', keep_alive: storeKeepAlive(config), stream: false },
+        body: { model: this.model, prompt: '', keep_alive: storeKeepAlive(config), stream: false, options: { num_ctx: config.numCtx || 8192 } },
         signal,
         timeoutMs: 300_000,
       })
